@@ -12700,6 +12700,7 @@
         "card_unmeasured_no_driven_capture": "Das hat noch niemand in einer echten Sitzung ausprobiert, daher ist es mit diesem Agenten nicht verfügbar. Du musst nichts tun.",
         "claude_code": "Claude Code",
         "claude_uses_its_own_permissions": "Claude Code fragt normalerweise nach, bevor es handelt, und {{productName}} prüft diese Anfrage. Ein in Claudes eigenen Einstellungen vorab genehmigtes Tool — auch über eine .claude/settings.json im Projekt — fragt jedoch nicht, sodass die Ablehnungsregeln und das Audit-Log diesen Aufruf nicht sehen.",
+        "profile_sign_in_remedy": "Dieses Profil meldet sich separat an. Führ CLAUDE_CONFIG_DIR={{dir}} claude in einem Terminal auf dem Gateway-Host aus und schließ die Anmeldung ab.",
         "could_not_load_the_agent_backend": "Das Agent-Backend konnte nicht geladen werden.",
         "could_not_save_the_agent_backend": "Das Agent-Backend konnte nicht gespeichert werden.",
         "default_harness": "Empfohlen. Neue Installationen starten mit diesem Agenten.",

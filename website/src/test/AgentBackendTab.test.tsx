@@ -1393,6 +1393,37 @@ describe('AgentBackendTab check again', () => {
     expect(screen.queryByTestId('agent-recheck-still-missing')).toBeNull()
   })
 
+  it('offers Check again on a saved Claude profile whose base is missing, and re-probes the base', async () => {
+    // The probe rows are keyed by the base harness, so the profile id finds none.
+    kirocrewConfigMock.mockResolvedValue({
+      agent: { acp_backend: 'claude-work', acp_backend_base: 'claude' },
+    })
+    schemaMock.mockReturnValue(schemaWith(['kiro', 'claude', 'kas', 'claude-work']))
+    missingClaude()
+    acpBackendRecheckMock.mockResolvedValue({
+      backend: probeRow('claude', { installed: 'installed', ...card() }),
+    })
+    wrap()
+    const button = await screen.findByRole('button', { name: 'Check again' })
+    fireEvent.click(button)
+    await waitFor(() => expect(acpBackendRecheckMock).toHaveBeenCalledWith('claude'))
+  })
+
+  it('shows a failed Check again on the profile row that asked, not under the base', async () => {
+    // The request goes to the base harness, but the failure belongs to the row whose
+    // button was pressed; keyed by the base id it painted nowhere on the profile card.
+    kirocrewConfigMock.mockResolvedValue({
+      agent: { acp_backend: 'claude-work', acp_backend_base: 'claude' },
+    })
+    schemaMock.mockReturnValue(schemaWith(['kiro', 'claude', 'kas', 'claude-work']))
+    missingClaude()
+    acpBackendRecheckMock.mockRejectedValue(new Error('boom'))
+    wrap()
+    fireEvent.click(await screen.findByRole('button', { name: 'Check again' }))
+    await waitFor(() => expect(acpBackendRecheckMock).toHaveBeenCalledWith('claude'))
+    expect(await screen.findByText(/install check failed|could not check/i)).toBeInTheDocument()
+  })
+
   it('splices the one re-checked row and leaves the others as they were', async () => {
     // A full refetch would re-read seven unmoved rows -- and would answer this
     // backend's row from the server's own TTL cache if the write landed inside the

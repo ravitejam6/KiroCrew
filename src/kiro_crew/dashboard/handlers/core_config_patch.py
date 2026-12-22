@@ -88,12 +88,14 @@ def _acp_backend_sandbox_refusal(stored: str) -> str:
     a sandbox backend.
     """
     from kiro_crew.agent_sdk.backends import backend_from_stored
+    from kiro_crew.agent_sdk.harness_profiles import base_of
     from kiro_crew.agent_sdk.tool_gate import (
         configured_harness_sandbox_mode,
         sandbox_floor_refusal,
     )
 
-    backend = str(backend_from_stored(stored))
+    # A harness profile starts as its base.
+    backend = str(base_of(backend_from_stored(stored)))
     return sandbox_floor_refusal(backend, configured_harness_sandbox_mode(backend))
 
 
@@ -602,9 +604,10 @@ async def api_kirocrew_config_patch(request: web.Request) -> web.Response:
         value = validated
     elif spec["type"] == "normalized":
         # A structured value: the shared normalizer raises ``ValueError`` naming
-        # the field, or returns the value to store.
+        # the field, or returns the value to store. Off the loop: a normalizer may
+        # read the filesystem (a harness profile resolves its directory).
         try:
-            value = spec["normalize"](value)
+            value = await asyncio.to_thread(spec["normalize"], value)
         except ValueError as exc:
             return _deny(str(exc), path_key)
     else:

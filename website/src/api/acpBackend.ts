@@ -43,17 +43,30 @@ export const DEFAULT_ACP_BACKEND = ACP_BACKEND_KAS
 
 /** The slice of the config body this check reads. */
 export interface AcpBackendConfig {
-  agent?: { acp_backend?: string }
+  /** `acp_backend` is the choice as saved, which may be a harness profile id
+   *  (`claude-work`); `acp_backend_base` is the harness it runs, the base of a
+   *  profile and otherwise the same value. A gateway that predates it omits it. */
+  agent?: { acp_backend?: string; acp_backend_base?: string }
   /** Whether any session here runs on KAS, Bots included (`crewmate_harness.kas_runs_here`). */
   kas_in_use?: boolean
 }
 
 /**
- * The harness a LOADED config runs: its `agent.acp_backend`, with absent and
- * `''` ("no choice") read as the default.
+ * The harness choice a LOADED config holds, as saved: its `agent.acp_backend`,
+ * with absent and `''` ("no choice") read as the default. A harness profile id
+ * stays a profile id, so a picker shows and saves the choice the user made.
  */
 export function configuredAcpBackend(cfg: AcpBackendConfig): string {
   return cfg.agent?.acp_backend || DEFAULT_ACP_BACKEND
+}
+
+/**
+ * The harness a LOADED config runs: `agent.acp_backend_base` (a profile's base),
+ * else `agent.acp_backend`, with absent and `''` read as the default. Every check
+ * that compares the harness to a harness id or looks it up by id reads this one.
+ */
+export function runningAcpBackend(cfg: AcpBackendConfig): string {
+  return cfg.agent?.acp_backend_base || configuredAcpBackend(cfg)
 }
 
 /**
@@ -64,7 +77,7 @@ export function configuredAcpBackend(cfg: AcpBackendConfig): string {
  * it is not KAS. The one rule every Kiro sign-in shortcut is shown by.
  */
 export function kasInUse(cfg: AcpBackendConfig): boolean {
-  return cfg.kas_in_use ?? (cfg.agent !== undefined && configuredAcpBackend(cfg) === ACP_BACKEND_KAS)
+  return cfg.kas_in_use ?? (cfg.agent !== undefined && runningAcpBackend(cfg) === ACP_BACKEND_KAS)
 }
 
 /**
@@ -74,7 +87,7 @@ export function kasInUse(cfg: AcpBackendConfig): boolean {
  */
 export function isKiroBackend(cfg: AcpBackendConfig | undefined): boolean {
   if (cfg === undefined) return false
-  return configuredAcpBackend(cfg) === ACP_BACKEND_KIRO
+  return runningAcpBackend(cfg) === ACP_BACKEND_KIRO
 }
 
 /**
@@ -88,7 +101,7 @@ export function isKiroBackend(cfg: AcpBackendConfig | undefined): boolean {
  */
 export function reportsCredits(cfg: AcpBackendConfig | undefined): boolean {
   if (cfg === undefined) return false
-  return KIRO_HARNESS_BACKENDS.includes(configuredAcpBackend(cfg))
+  return KIRO_HARNESS_BACKENDS.includes(runningAcpBackend(cfg))
 }
 
 /**
@@ -99,7 +112,7 @@ export function reportsCredits(cfg: AcpBackendConfig | undefined): boolean {
  * neither, so nothing renders on a guess.
  */
 export function reportsDollars(cfg: AcpBackendConfig | undefined): boolean {
-  return cfg !== undefined && DOLLAR_HARNESS_BACKENDS.includes(configuredAcpBackend(cfg))
+  return cfg !== undefined && DOLLAR_HARNESS_BACKENDS.includes(runningAcpBackend(cfg))
 }
 
 /**
@@ -111,7 +124,7 @@ export function reportsDollars(cfg: AcpBackendConfig | undefined): boolean {
  */
 export function isKiroHarness(cfg: AcpBackendConfig | undefined): boolean {
   if (cfg === undefined) return false
-  return KIRO_HARNESS_BACKENDS.includes(configuredAcpBackend(cfg))
+  return KIRO_HARNESS_BACKENDS.includes(runningAcpBackend(cfg))
 }
 
 /** Shared translated harness labels, one per harness the gateway knows

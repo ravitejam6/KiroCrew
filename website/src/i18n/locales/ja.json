@@ -12369,6 +12369,7 @@
         "card_unmeasured_no_driven_capture": "実際のセッションでまだ誰も試していないため、この agent では使えません。ご対応は不要です。",
         "claude_code": "Claude Code",
         "claude_uses_its_own_permissions": "Claude Code は通常、実行前に承認を求め、{{productName}} がその要求を審査します。しかし Claude 自身の設定（プロジェクト内の .claude/settings.json を含む）で事前承認されたツールは要求を出さないため、拒否ルールと監査ログはその呼び出しを認識しません。",
+        "profile_sign_in_remedy": "このプロファイルは個別にサインインします。ゲートウェイホストのターミナルで CLAUDE_CONFIG_DIR={{dir}} claude を実行し、サインインを完了してください。",
         "could_not_load_the_agent_backend": "エージェントバックエンドを読み込めませんでした。",
         "could_not_save_the_agent_backend": "エージェントバックエンドを保存できませんでした。",
         "default_harness": "推奨。新しくインストールすると、このエージェントで始まります。",

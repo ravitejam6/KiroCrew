@@ -368,7 +368,7 @@ from kiro_crew import (
     vector_memory_member,
 )
 from kiro_crew.acp import client as acp_client
-from kiro_crew.agent_sdk import host_auth, kas_machine
+from kiro_crew.agent_sdk import harness_profiles, host_auth, kas_machine
 from kiro_crew.apps import (
     app_agent_tools,
     credential_masks,
@@ -897,6 +897,8 @@ def _reset_home_bound_globals() -> None:
     crash_guard._CRASH_LOG = None
     # The machine token fence's config.json read, keyed on the home's file.
     kas_machine._fence_config = None
+    # The harness profile table and the fence roots read from the home's config files.
+    harness_profiles._reset_for_tests()
     config_live.reset_for_tests()
     with bots_missing._lock:
         bots_missing._known = bots_missing._seen = None

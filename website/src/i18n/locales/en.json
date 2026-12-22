@@ -5470,6 +5470,7 @@
         "card_unmeasured_no_driven_capture": "Nobody has tried this on a real session yet, so it is not available with this agent. Nothing for you to do.",
         "claude_code": "Claude Code",
         "claude_uses_its_own_permissions": "Claude Code normally asks before it acts, and {{productName}} gates that request. But a tool pre-approved in Claude's own settings — including a .claude/settings.json inside the project — never asks, so the deny rules and audit log do not see it.",
+        "profile_sign_in_remedy": "This profile signs in on its own. Run CLAUDE_CONFIG_DIR={{dir}} claude in a terminal on the gateway host and complete its sign-in.",
         "could_not_load_the_agent_backend": "Could not load the agent backend.",
         "could_not_save_the_agent_backend": "Could not save the agent backend.",
         "default_harness": "Recommended. New installs start on this agent.",

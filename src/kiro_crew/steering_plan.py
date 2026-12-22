@@ -291,20 +291,21 @@ def _inside_tree(target: Path, entry: dict[str, Any], project: str | None) -> bo
         return False
 
 
-def _claude_memory_targets(project: str | None) -> frozenset[Path]:
+def _claude_memory_targets(project: str | None, config_dir: str | None = None) -> frozenset[Path]:
     """Resolved targets of the memory files Claude Code reads by itself.
 
     ``CLAUDE.md`` in the user's Claude config directory (the one the ``claude``
-    CLI resolves: ``CLAUDE_CONFIG_DIR``, else ``~/.claude``), and ``CLAUDE.md``,
-    ``CLAUDE.local.md`` and ``.claude/CLAUDE.md`` in the project and each folder
-    above it. A memory file that is a link into a steering tree makes that tree
+    CLI resolves: *config_dir*, the chat's own ``CLAUDE_CONFIG_DIR`` when a harness
+    profile sets one, else the gateway's ``CLAUDE_CONFIG_DIR``, else ``~/.claude``),
+    and ``CLAUDE.md``, ``CLAUDE.local.md`` and ``.claude/CLAUDE.md`` in the project
+    and each folder above it. A memory file that is a link into a steering tree makes that tree
     file natively read, and so does every file it imports: ``@path`` imports are
     followed relative to the importing file, ``~/`` expanded, outside fenced code
     blocks, up to five hops and :data:`_CLAUDE_IMPORT_TARGETS` targets.
     """
     # The resolution the ``claude`` CLI makes; ``acp.claude_settings_sources`` holds
     # the same rule, which application code may not import.
-    override = os.environ.get("CLAUDE_CONFIG_DIR")
+    override = config_dir or os.environ.get("CLAUDE_CONFIG_DIR")
     names: list[Path] = [(Path(override) if override else Path.home() / ".claude") / "CLAUDE.md"]
     if project:
         try:
@@ -700,6 +701,7 @@ def chat_steering_plan(
     folder_resolved: Mapping[str, str] | None = None,
     steering_off: Collection[str] = frozenset(),
     harness_loaded: Collection[Path] | None = None,
+    claude_config_dir: str | None = None,
 ) -> list[dict[str, str]]:
     """One row per steering file this chat may receive.
 
@@ -713,6 +715,8 @@ def chat_steering_plan(
     *folder_resolved* maps a folder document's display path to its resolved path, and
     *steering_off* holds the resolved paths this chat switched off (:mod:`kiro_crew.steering_off`); the caller still lists those.
     *harness_loaded* is :func:`tree_verdict`'s, ``None`` for a chat with no live session.
+    *claude_config_dir* is the chat's own ``CLAUDE_CONFIG_DIR`` when a harness profile
+    sets one (:func:`_claude_memory_targets`).
     """
     from kiro_crew import context as ctx
 
@@ -739,7 +743,7 @@ def chat_steering_plan(
     natively_read: frozenset[Path] = frozenset()
     user_rules = claude_user_memory_files(project) if no_session and honoured else harness_loaded
     if switchable:
-        natively_read = _claude_memory_targets(project).union(user_rules)
+        natively_read = _claude_memory_targets(project, claude_config_dir).union(user_rules)
     load = {resolved: kept for _display, resolved, kept in loader_documents} if via_seam else {}
     rows: list[dict[str, str]] = []
     seen: set[str] = set()

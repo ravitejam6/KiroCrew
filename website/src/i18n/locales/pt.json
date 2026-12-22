@@ -13031,6 +13031,7 @@
         "card_unmeasured_no_driven_capture": "Ninguém testou isto ainda numa sessão real, por isso não está disponível com este agente. Não precisa de fazer nada.",
         "claude_code": "Claude Code",
         "claude_uses_its_own_permissions": "O Claude Code normalmente pede autorização antes de agir, e o {{productName}} filtra esse pedido. Mas uma ferramenta previamente aprovada nas configurações do próprio Claude — incluindo um .claude/settings.json dentro do projeto — não pergunta, pelo que as regras de recusa e o registo de auditoria não veem essa chamada.",
+        "profile_sign_in_remedy": "Este perfil entra separadamente. Execute CLAUDE_CONFIG_DIR={{dir}} claude em um terminal no host do gateway e conclua o login.",
         "could_not_load_the_agent_backend": "Não foi possível carregar o backend do agente.",
         "could_not_save_the_agent_backend": "Não foi possível salvar o backend do agente.",
         "default_harness": "Recomendado. As novas instalações começam com este agente.",

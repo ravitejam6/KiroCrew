@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { ACP_BACKEND_KAS, ACP_BACKEND_KIRO, acpBackendName, acpBackendShortName, configuredAcpBackend, DEFAULT_ACP_BACKEND, isKiroBackend, kasInUse, mcpServerDeny, mcpWholeServerDeny, reportsCredits, reportsDollars, isKiroHarness } from './acpBackend'
+import { ACP_BACKEND_KAS, ACP_BACKEND_KIRO, acpBackendName, acpBackendShortName, configuredAcpBackend, DEFAULT_ACP_BACKEND, isKiroBackend, kasInUse, mcpServerDeny, mcpWholeServerDeny, reportsCredits, reportsDollars, isKiroHarness, runningAcpBackend } from './acpBackend'
 import type { AcpBackendProbe } from './client/config'
 
 describe('isKiroBackend', () => {
@@ -31,6 +31,16 @@ describe('configuredAcpBackend', () => {
     expect(configuredAcpBackend({ agent: { acp_backend: '' } })).toBe(ACP_BACKEND_KAS)
     expect(configuredAcpBackend({ agent: { acp_backend: 'kiro' } })).toBe(ACP_BACKEND_KIRO)
     expect(configuredAcpBackend({ agent: { acp_backend: 'claude' } })).toBe('claude')
+  })
+
+  it('keeps a saved harness profile id, while runningAcpBackend reads its base', () => {
+    const profile = { agent: { acp_backend: 'claude-work', acp_backend_base: 'claude' } }
+    expect(configuredAcpBackend(profile)).toBe('claude-work')
+    expect(runningAcpBackend(profile)).toBe('claude')
+    expect(reportsDollars(profile)).toBe(true)
+    // A gateway that predates the base field, or no profile: the saved choice.
+    expect(runningAcpBackend({ agent: { acp_backend: 'codex' } })).toBe('codex')
+    expect(runningAcpBackend({})).toBe(ACP_BACKEND_KAS)
   })
 
   it('is false for every other harness, not just claude', () => {

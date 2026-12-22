@@ -13515,6 +13515,7 @@
         "claude_code": "Claude Code",
         "claude_code_description": "Claude Code bu bilgisayarda çalışır. Kiro hesabınızı değil, Claude girişinizi kullanır.",
         "claude_uses_its_own_permissions": "Claude Code normalde harekete geçmeden önce sorar ve {{productName}} bu isteği denetler. Ancak Claude'un kendi ayarlarında — projenin içindeki bir .claude/settings.json dahil — önceden onaylanmış bir araç hiç sormaz; bu yüzden reddetme kuralları ve denetim günlüğü onu görmez.",
+        "profile_sign_in_remedy": "Bu profil ayrı oturum açar. Ağ geçidi ana makinesindeki bir terminalde CLAUDE_CONFIG_DIR={{dir}} claude komutunu çalıştırın ve oturum açmayı tamamlayın.",
         "codex": "OpenAI Codex",
         "codex_description": "Codex, Kiro hesabınızı değil, OpenAI girişinizi veya kendi model sağlayıcısını kullanır.",
         "copilot": "GitHub Copilot CLI",

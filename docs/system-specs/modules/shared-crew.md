@@ -873,7 +873,8 @@ step the teammate may not take is refused at its first step, so it never stops h
 listener key, and any key segment starting `allow` or equal to `dm_policy`;
 `config.security` is the `security` and `browser.credentials` subtrees, any key
 segment starting `sandbox`, the keys a harness signs in with (`agent.deepseek_env`,
-`agent.strands_env`, `agent.strands_providers`), whose browser logins an agent acts with
+`agent.strands_env`, `agent.strands_providers`), the sign-in directory a harness profile runs on
+(`agent.harness_profiles`), whose browser logins an agent acts with
 (`browser.choice`, `browser.isolation`, `dashboard.browser_local_origins`), a pod's use of
 the host's sign-in (`dashboard.feature_previews.pod_host_sign_in`), and the editable keys the settings page holds back for safety,
 sign-in, reach or sharing (`config_all_settings.READONLY_REASONS`:
