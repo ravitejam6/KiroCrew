@@ -65,6 +65,7 @@ _DEFAULT_CODES = {
 #: contract shape too. Other routes keep the shape those gates give them today.
 CONTRACT_REFUSAL_PREFIXES = (
     "/v1/crew/owner/cards",
+    "/v1/crew/owner/settings",
     "/v1/crew/chats",
     "/v1/crew/inbound-webhooks",
 )
