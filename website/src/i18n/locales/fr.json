@@ -23710,7 +23710,7 @@
     "crew_owner": "Propriétaire de la Crew",
     "already_approved": "Déjà approuvé ailleurs",
     "already_rejected": "Déjà refusé ailleurs",
-    "cancel_work": "Annuler",
+    "cancel_work": "Annuler l'envoi",
     "start_now": "Démarrer maintenant",
     "start_now_cost": "Exécute ce tour au-delà de la limite du Crew. Les autres tours en file d’attente gardent leur place. Jusqu’à deux peuvent démarrer en avance en même temps.",
     "start_now_label": "Démarrer maintenant ce message en file d'attente",

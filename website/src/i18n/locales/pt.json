@@ -23710,7 +23710,7 @@
     "crew_owner": "Dono da Crew",
     "already_approved": "Já aprovada em outro lugar",
     "already_rejected": "Já rejeitada em outro lugar",
-    "cancel_work": "Cancelar",
+    "cancel_work": "Cancelar envio",
     "start_now": "Iniciar agora",
     "start_now_cost": "Executa este turno acima do limite do Crew. Os outros turnos na fila mantêm o lugar. Até dois podem começar antes ao mesmo tempo.",
     "start_now_label": "Iniciar agora esta mensagem na fila",

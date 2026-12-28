@@ -22664,7 +22664,7 @@
     "crew_owner": "Crew 소유자",
     "already_approved": "다른 곳에서 이미 승인됨",
     "already_rejected": "다른 곳에서 이미 거부됨",
-    "cancel_work": "취소",
+    "cancel_work": "전송 취소",
     "start_now": "지금 시작",
     "start_now_cost": "이 턴을 Crew 한도를 넘어 실행합니다. 대기 중인 다른 턴의 순서는 그대로 유지됩니다. 한 번에 최대 두 턴까지 먼저 시작할 수 있습니다.",
     "start_now_label": "대기 중인 이 메시지를 지금 시작",

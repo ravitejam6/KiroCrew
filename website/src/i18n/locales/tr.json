@@ -23064,7 +23064,7 @@
     "cancel_conflict_ended": "İptal edilmedi: zaten sona ermişti.",
     "cancel_failed": "İptal edilemedi.",
     "cancel_queued_send": "Kuyruktaki bu iletiyi iptal et",
-    "cancel_work": "İptal",
+    "cancel_work": "Gönderimi iptal et",
     "start_now": "Şimdi başlat",
     "start_now_cost": "Bu turu ekip sınırının üzerinde çalıştırır. Kuyruktaki diğer turlar yerini korur. Aynı anda en fazla iki tur erken başlayabilir.",
     "start_now_label": "Kuyruktaki bu iletiyi şimdi başlat",

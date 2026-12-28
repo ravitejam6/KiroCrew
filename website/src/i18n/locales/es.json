@@ -23710,7 +23710,7 @@
     "crew_owner": "Propietario de la Crew",
     "already_approved": "Ya se aprobó en otro sitio",
     "already_rejected": "Ya se rechazó en otro sitio",
-    "cancel_work": "Cancelar",
+    "cancel_work": "Cancelar envío",
     "start_now": "Iniciar ahora",
     "start_now_cost": "Ejecuta este turno por encima del límite del Crew. Los demás turnos en cola conservan su lugar. Se pueden iniciar antes hasta dos a la vez.",
     "start_now_label": "Iniciar ahora este mensaje en cola",
