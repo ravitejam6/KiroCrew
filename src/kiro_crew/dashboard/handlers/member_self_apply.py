@@ -384,6 +384,7 @@ async def _write_step(
     the Bot is still allowed (:func:`_still_allowed`).
     Raises what :func:`member_goals_routes.locked_goal_write` raises.
     """
+    from kiro_crew.dashboard import change_cards as cards
     from kiro_crew.dashboard.handlers import member_goals as goal_routes
 
     saved: dict[str, Any] = {}
@@ -391,6 +392,8 @@ async def _write_step(
     def start() -> None:
         # Read again with the new record ready, so nothing but its save comes after.
         _still_allowed(state, card["slot_key"], sk, member, request_name)
+        if not cards.card_store_for(state).room.intact:
+            raise _LeftToOwner("card_store_full")
         gate.start()
 
     if kind == catalog.KIND_CREWMATE_GOAL:
@@ -559,11 +562,13 @@ async def _apply(
             # Shielded: a request cut off here must know what disk ends up holding.
             saving = asyncio.ensure_future(store.flush(strict=True))
             await asyncio.shield(saving)
-            # Reserve room for the completed card (its *after* and Undo plan) before
-            # the goal changes: a store the gateway cannot read back loses every card.
+            # Keep room for the completed card (its *after* and Undo plan) before the
+            # goal changes, until :func:`propose_and_apply` gives it back: a store the
+            # gateway cannot read back loses every card.
             key = await asyncio.to_thread(store._store_key)
             need = 3 * len(json.dumps(rec, ensure_ascii=False).encode("utf-8"))
-            if len(store.serialize(key).encode("utf-8")) + need > _store_cap():
+            size = len(store.serialize(key).encode("utf-8"))
+            if not store.room.keep(rec["id"], size=size, need=need, cap=_store_cap()):
                 raise _LeftToOwner("card_store_full")
             await card_routes.send_card_update(state, store.public(rec))
         except (cards.CardError, catalog.CardCatalogError) as exc:
@@ -702,6 +707,7 @@ async def propose_and_apply(
         return None
     if not await asyncio.to_thread(policy_allows_self_apply, sk, member):
         return None
+    from kiro_crew.dashboard import change_cards as cards
     from kiro_crew.dashboard.handlers import change_cards as card_routes
     from kiro_crew.dashboard.handlers.change_cards_propose import propose_in_slot
 
@@ -741,11 +747,11 @@ async def propose_and_apply(
             "The card is in the chat, but Kiro Crew could not hand it back to your owner. "
             "Nothing changed.",
         )
+    finally:
+        cards.card_store_for(request.app["state"]).room.release(public["id"])
     if applied is None:
         # The card as it stands now: an owner who acted on it meanwhile (declined,
         # applied, edited) is what the Bot hears about, not the first proposal.
-        from kiro_crew.dashboard import change_cards as cards
-
         try:
             store = cards.card_store_for(request.app["state"])
             now = store.public(store.get(public.get("id")))
