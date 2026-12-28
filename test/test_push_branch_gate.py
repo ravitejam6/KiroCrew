@@ -394,11 +394,14 @@ class TestGitPushEnforcement:
             f'git commit -m "x $(date)" && {PUSH} origin feature/x',
             f'echo "$(date)"; {PUSH} origin feature/x',
             f'echo "$(echo ")")"; {PUSH} origin feature/x',
+            f'git commit -m "a <( b $(date)" && {PUSH} origin feature/x',
         ):
             assert is_denied(cmd) is None, cmd
         for cmd in (
             f'git commit -m "x $(date)" && {PUSH} origin main',
-            f'echo "$(date)"; {PUSH} origin master',
+            f'echo "$(date)"; {PUSH} origin mainline',
+            f'git commit -m "a <( b $(date)" && {PUSH} origin main',
+            f'echo "<($({PUSH} origin main))"',
             f'echo "$(echo ")")"; {PUSH} origin main',
             f'echo "$({PUSH} origin main)"; {PUSH} origin feature/x',
             f'echo "$(echo ")"; {PUSH} origin main)"',
