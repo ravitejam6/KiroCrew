@@ -389,7 +389,7 @@ def _targets_own_child(state: Any, slot: Any, event: Any, verbs: frozenset[str])
     return _vouched_creator_of(target, slots) == slot.key
 
 
-def _conductor_own_child_call(state: Any, slot: Any, event: Any) -> bool:
+async def _conductor_own_child_call(state: Any, slot: Any, event: Any) -> bool:
     """A conductor's OWN ``session_send`` / ``session_close`` into a session it created.
 
     The caller's agent must be ``kirocrew-conductor`` or ``kirocrew-team-lead``
@@ -412,7 +412,8 @@ def _conductor_own_child_call(state: Any, slot: Any, event: Any) -> bool:
         return False
     if not _targets_own_child(state, slot, event, _CONDUCTOR_OWN_CHILD_VERBS):
         return False
-    if _operator_confirms_call(state, event):
+    # Off the loop: after a degraded config load it reads the config files on every call.
+    if await asyncio.to_thread(_operator_confirms_call, state, event):
         return False
     return _conductor_own_child_verbs_enabled()
 
@@ -456,7 +457,7 @@ def _operator_confirms_call(state: Any, event: Any) -> bool:
     return confirm_tools_unknown_now()
 
 
-def _approve_for_me_allows(state: Any, session_key: str, event: Any) -> bool:
+async def _approve_for_me_allows(state: Any, session_key: str, event: Any) -> bool:
     """Whether KAS's approve-for-me verdict may approve *event* after Crew's checks.
 
     The engine must be one known to send its verdict to Crew, the session's owner
@@ -471,7 +472,9 @@ def _approve_for_me_allows(state: Any, session_key: str, event: Any) -> bool:
 
         if not engine_supported() or not owner_allows(state, session_key):
             return False
-        return not _operator_confirms_call(state, event)
+        if await asyncio.to_thread(_operator_confirms_call, state, event):
+            return False
+        return owner_allows(state, session_key)  # again: it may have changed meanwhile
     except Exception:
         import logging
 
@@ -1280,7 +1283,7 @@ async def _decide_permission_request(turn: _ChatTurn, event) -> Literal[_Flow.CO
     _own_child_call = (
         not _claude_backend
         and not _own_worker_call
-        and _conductor_own_child_call(state, slot, event)
+        and await _conductor_own_child_call(state, slot, event)
     )
     # The rule is for a CHILD's call, so it reads who made this one: a request the
     # transport marks as a sub-agent's (its own ``sub_session_id``, or
@@ -1648,7 +1651,7 @@ async def _decide_permission_request(turn: _ChatTurn, event) -> Literal[_Flow.CO
         and not _card_turn
         and not slot_trusted
         and not yolo_active
-        and _approve_for_me_allows(state, session_key, event)
+        and await _approve_for_me_allows(state, session_key, event)
     )
     if (
         slot._trust_reads

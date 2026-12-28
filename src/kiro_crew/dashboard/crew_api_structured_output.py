@@ -26,6 +26,7 @@ always checked.
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 import re
 import weakref
@@ -35,6 +36,7 @@ from typing import Any, Final
 from kiro_crew.dashboard.crew_api_response_records import MAX_REPLY_BYTES
 from kiro_crew.dashboard.openai_compat import _redact
 from kiro_crew.mcp_tools.catalog.result import RESULT_TOOL, descriptor
+from kiro_crew.permission_floor import ApprovalWithdrawn
 from kiro_crew.validation import (
     _JSON_SCHEMA_TYPES,
     _PATTERN_MAX_LEN,
@@ -91,6 +93,9 @@ class ResultTurn:
     #: shortcut: without a cap every turn on the session may write it, as before; telling
     #: the request's own turns apart there needs the continuation marks a cap keeps.
     writer_is_request: bool = True
+    #: The grant the request came in on, ``""`` for the owner's own: once it is stopped,
+    #: the result call is approved no more (:func:`approve_result_call`).
+    grant_id: str = ""
 
 
 _Turns = weakref.WeakKeyDictionary[Any, ResultTurn]
@@ -553,6 +558,20 @@ def instruction(result_format: ResultFormat) -> str:
     )
 
 
+_INSTRUCTION_END_RE: Final = re.compile(
+    r"\n\n"
+    + re.escape(instruction(ResultFormat("NAME", {}, {}))).replace("NAME", _NAME_RE.pattern)
+    + r"\Z"
+)
+
+
+def without_instruction(prompt: str) -> str:
+    """*prompt*, a kept row's text, without the :func:`instruction` that ends it.
+
+    A regenerated turn is not given the tool that line names."""
+    return _INSTRUCTION_END_RE.sub("", prompt)
+
+
 #: The prompt of the one more turn a turn that ended without a result is given.
 NUDGE: Final = (
     f"You ended the turn without calling {RESULT_TOOL}. The app needs the answer as "
@@ -561,9 +580,10 @@ NUDGE: Final = (
 )
 
 
-def attach(slot: Any, result_format: ResultFormat) -> ResultTurn:
-    """Keep *result_format* on the turn's *slot*, before the turn starts."""
-    turn = _TURNS[slot] = ResultTurn(result_format)
+def attach(slot: Any, result_format: ResultFormat, grant_id: str = "") -> ResultTurn:
+    """Keep *result_format* on the turn's *slot*, before the turn starts. *grant_id* is
+    the grant the request came in on."""
+    turn = _TURNS[slot] = ResultTurn(result_format, grant_id=grant_id)
     return turn
 
 
@@ -719,6 +739,8 @@ async def approve_result_call(turn: Any, event: Any, person_needed: bool, waiver
     turn waits for the owner, ``crew_api_app_turn``). It is the one tool this
     approves, on the one session its turn was given it; a call only a person may
     approve (*person_needed*, an operator confirm pattern, an ask rule) still asks.
+    A grant stopped before the approval is written takes it back (``withdraw_if``, as
+    ``crew_api_unattended.approve_listed_call``).
     ``"approved"`` or ``"refused"`` when this answered the request, ``""`` to leave
     it to the rungs after it.
     """
@@ -728,15 +750,28 @@ async def approve_result_call(turn: Any, event: Any, person_needed: bool, waiver
     # governance check it could not run refused the call rather than passing it.
     if getattr(turn, "_gate_failed_closed", False) is not True:
         return ""
+    import asyncio
+
     from kiro_crew import person_ask
     from kiro_crew.dashboard import chat_runner
 
-    if chat_runner._operator_confirms_call(turn.state, event):
+    # Off the loop: after a degraded config load it reads the config files on every call.
+    if await asyncio.to_thread(chat_runner._operator_confirms_call, turn.state, event):
         return ""
     if await person_ask.needs_person(event, soft_confirm=True):
         return ""
-    import asyncio
+    result_turn = turn_of(turn.slot)
+    if result_turn is None:  # the request was answered meanwhile
+        return ""
+    checks = dict(waivers)
+    if grant_id := result_turn.grant_id:
+        # A transport that cannot take an approval back leaves the call to the owner.
+        if "withdraw_if" not in inspect.signature(turn.client.approve_tool).parameters:
+            return ""
+        from kiro_crew.dashboard import local_authorization as la
 
+        store = await asyncio.to_thread(la.gateway_local_authorization)
+        checks["withdraw_if"] = lambda: store.stopped_in_memory(grant_id)
     from kiro_crew.sel import sel
 
     row = {
@@ -775,7 +810,10 @@ async def approve_result_call(turn: Any, event: Any, person_needed: bool, waiver
     except Exception:  # noqa: BLE001 - an approval that cannot be recorded asks the owner
         return ""
     try:
-        sent = await turn.client.approve_tool(event.request_id, **waivers)
+        sent = await turn.client.approve_tool(event.request_id, **checks)
+    except ApprovalWithdrawn:
+        await asyncio.shield(_declined(row, {**meta, "withdrawn": True}))
+        return ""
     except BaseException:
         # A stop or an error between the row and the answer: the row must not stand
         # alone as the record of an approval that was never sent.
@@ -787,7 +825,7 @@ async def approve_result_call(turn: Any, event: Any, person_needed: bool, waiver
     return "refused"
 
 
-async def _declined(row: dict[str, Any], meta: dict[str, str]) -> None:
+async def _declined(row: dict[str, Any], meta: dict[str, Any]) -> None:
     """The audit row of a result-call approval that was not sent. Never raises."""
     import asyncio
 

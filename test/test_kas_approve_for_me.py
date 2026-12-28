@@ -1073,8 +1073,10 @@ def test_the_verdict_approves_only_after_the_owner_and_confirm_checks(
     monkeypatch.setattr("kiro_crew.platform.governance.confirm_tools_unknown_now", lambda: False)
     afm._ENGINE_SUPPORT[0] = engine
     monkeypatch.setattr(dafm, "owner_allows", lambda _s, _k: owner)
-    got = tool_approval._approve_for_me_allows(
-        _rung_state(confirm), "dashboard:1", _rung_event(server)
+    got = asyncio.run(
+        tool_approval._approve_for_me_allows(
+            _rung_state(confirm), "dashboard:1", _rung_event(server)
+        )
     )
     assert got is want
 

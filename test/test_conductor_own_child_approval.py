@@ -11,6 +11,7 @@ session whose GATEWAY-VOUCHED creator is the caller.
 
 from __future__ import annotations
 
+import asyncio
 from types import SimpleNamespace
 
 import pytest
@@ -22,10 +23,13 @@ from kiro_crew.config.resolution import DEGRADED_WHOLE_CONFIG
 from kiro_crew.dashboard import chat_runner  # noqa: F401  (composes tool_approval's names)
 from kiro_crew.dashboard.chat_turn import tool_approval
 from kiro_crew.dashboard.chat_turn.own_child_lineage import _conductor_own_child_verbs_enabled
-from kiro_crew.dashboard.chat_turn.tool_approval import _conductor_own_child_call
 from kiro_crew.hook_runtime.hook_types import HooksConfig
 
-_RULE_NS = _conductor_own_child_call.__globals__
+_RULE_NS = tool_approval._conductor_own_child_call.__globals__
+
+
+def _conductor_own_child_call(*args) -> bool:
+    return asyncio.run(tool_approval._conductor_own_child_call(*args))
 
 
 #: The live provider of each running session, by session key: what its handle took
