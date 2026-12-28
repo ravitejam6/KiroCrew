@@ -7,8 +7,10 @@ import { canRecordGlobalHotkey, useGlobalHotkey, useGlobalHotkeyRecorder } from 
 import { chordReachable, formatChordKeys, type QuickSearchMode } from '../../lib/quickSearchShortcut'
 import { formatAcceleratorKeys, type GlobalHotkeyInfo } from '../../lib/globalHotkey'
 import { useKeyboardLayout } from '../../hooks/useNavShortcutHint'
+import { useSplitChordWorks } from '../../hooks/splitChord'
 import { PANEL_TOGGLE_IDS, PANEL_TOGGLES_SKIPPING_SHELL, TERMINAL_FOCUS_PANEL_TOGGLE_IDS, TERMINAL_PANEL_TOGGLE_IDS } from '../../lib/panelToggleShortcuts'
 import { useTerminalEnabled } from '../../utils/terminalRegistry'
+import { reportForError } from '../../utils/errorReport'
 import { Btn } from '../../components/ui'
 import InfoTip from '../../components/InfoTip'
 import ErrorNotice from '../../components/ErrorNotice'
@@ -170,6 +172,7 @@ function SummonHotkeyConfig({ hotkey }: { hotkey: GlobalHotkeyInfo }) {
 export function ShortcutsPanel() {
   useSubmitCommentsChordTaken() // `groupShortcuts` leaves that row out while the chord is taken; follow it
   useKeyboardLayout()
+  const { works: splitWorks, error: splitError } = useSplitChordWorks()
   const { enabled, macCtrl, toggle, toggleMacCtrl, saveError } = useShortcutPrefs()
   const globalHotkey = useGlobalHotkey()
   const desktopAgentOffered = useDesktopAgentOffered()
@@ -195,9 +198,12 @@ export function ShortcutsPanel() {
         {saveError && (
           <ErrorNotice variant="inline" message={saveError} askAgent testId="shortcut-pref-save-error" className="pb-2" />
         )}
+        {splitError && (
+          <ErrorNotice variant="inline" impact="partial" message={i18nT('components.shortcutsModal.split_view_read_failed')} report={reportForError(splitError)} read askAgent testId="split-view-read-error" className="pb-2" />
+        )}
       </SettingsCard>
       {SHORTCUT_GROUPS.map((group, gi) => {
-        const entries = groupShortcuts(group, macCtrl)
+        const entries = groupShortcuts(group, macCtrl, splitWorks)
         if (entries.length === 0) return null
         return (
           <div key={group}>
